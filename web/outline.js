@@ -1,3 +1,5 @@
+import {classifyFrameContact} from './geometry.js';
+export {classifyFrameContact,pointInPolygon,enclosingQuad,toRectangleCandidate,pathPolygon,maskContainsPoint} from './geometry.js';
 const sigmoid=x=>1/(1+Math.exp(-Math.max(-30,Math.min(30,x))));
 const area=p=>p.reduce((a,q,i)=>a+q[0]*p[(i+1)%p.length][1]-p[(i+1)%p.length][0]*q[1],0)/2;
 function distance(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(!dx&&!dy)return Math.hypot(p[0]-a[0],p[1]-a[1]);const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
@@ -27,7 +29,7 @@ export function traceMask(mask,width,height){
   }return loops;
 }
 
-export function decodeOutlines(data,dims,meta,{foregroundThreshold=.5,boundaryThreshold=.45,minimumArea=32,simplifyPixels=1.25}={}){
+export function decodeOutlines(data,dims,meta,{foregroundThreshold=.5,boundaryThreshold=.45,minimumArea=32,simplifyPixels=1.25,frameMarginPixels=1.5,includeIncomplete=true}={}){
   if(dims.length!==4||dims[0]!==1||dims[1]!==2)throw new Error('Expected foreground/boundary maps [1,2,H,W]');
   const [, ,h,w]=dims,n=w*h,fg=new Uint8Array(n),labels=new Int32Array(n),queue=new Int32Array(n),components=[];
   for(let i=0;i<n;i++)fg[i]=sigmoid(data[i])>=foregroundThreshold?1:0;
@@ -49,8 +51,10 @@ export function decodeOutlines(data,dims,meta,{foregroundThreshold=.5,boundaryTh
     }
     for(const loop of traceMask(mask,cw,ch)){
       if(area(loop)<minimumArea)continue;
+      const completeness=classifyFrameContact(loop.map(([x,y])=>[x+c.x0,y+c.y0]),meta,{marginPixels:frameMarginPixels});
+      if(!includeIncomplete&&!completeness.isCompleteInFrame)continue;
       const polygon=simplifyClosed(loop,simplifyPixels).map(([x,y])=>[Math.max(0,Math.min(meta.width,(x+c.x0-meta.left)/meta.ax)),Math.max(0,Math.min(meta.height,(y+c.y0-meta.top)/meta.ay))]);
-      const physicalArea=Math.abs(area(polygon));if(polygon.length>=3&&physicalArea>1)objects.push({polygon,confidence:score/Math.max(1,count),area:physicalArea});
+      const physicalArea=Math.abs(area(polygon));if(polygon.length>=3&&physicalArea>1)objects.push({polygon,confidence:score/Math.max(1,count),area:physicalArea,completeness});
     }
   }return objects.sort((a,b)=>b.area-a.area);
 }

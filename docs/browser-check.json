@@ -97,7 +97,14 @@
           ]
         ],
         "confidence": 0.997242074666462,
-        "area": 12750
+        "area": 12750,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
       },
       {
         "polygon": [
@@ -231,7 +238,14 @@
           ]
         ],
         "confidence": 0.9964367024411874,
-        "area": 9294
+        "area": 9294,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
       },
       {
         "polygon": [
@@ -341,7 +355,14 @@
           ]
         ],
         "confidence": 0.995721902578504,
-        "area": 2768.5
+        "area": 2768.5,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
       },
       {
         "polygon": [
@@ -435,10 +456,488 @@
           ]
         ],
         "confidence": 0.9941349912638527,
-        "area": 2161
+        "area": 2161,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
       }
     ],
-    "elapsedMs": 308.90000009536743,
+    "elapsedMs": 311.90000009536743,
+    "imageWidth": 384,
+    "imageHeight": 384,
+    "realContourValidated": false
+  },
+  "rectangleMaskCheck": {
+    "quadVertices": 4,
+    "notchAlpha": 0,
+    "insideAlpha": 255,
+    "notchHit": false
+  },
+  "completeOnlyResult": {
+    "task": "physical-object-outline",
+    "objects": [
+      {
+        "polygon": [
+          [
+            47,
+            334
+          ],
+          [
+            42,
+            324
+          ],
+          [
+            25,
+            267
+          ],
+          [
+            25,
+            263
+          ],
+          [
+            28,
+            262
+          ],
+          [
+            28,
+            258
+          ],
+          [
+            30,
+            256
+          ],
+          [
+            149,
+            218
+          ],
+          [
+            163,
+            218
+          ],
+          [
+            170,
+            223
+          ],
+          [
+            169,
+            226
+          ],
+          [
+            167,
+            225
+          ],
+          [
+            168,
+            230
+          ],
+          [
+            186,
+            286
+          ],
+          [
+            186,
+            291
+          ],
+          [
+            184,
+            291
+          ],
+          [
+            183,
+            297
+          ],
+          [
+            180,
+            300
+          ],
+          [
+            61,
+            337
+          ],
+          [
+            53,
+            337
+          ],
+          [
+            52,
+            335
+          ]
+        ],
+        "confidence": 0.997242074666462,
+        "area": 12750,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
+      },
+      {
+        "polygon": [
+          [
+            279,
+            368
+          ],
+          [
+            272,
+            367
+          ],
+          [
+            257,
+            354
+          ],
+          [
+            222,
+            330
+          ],
+          [
+            227,
+            300
+          ],
+          [
+            231,
+            296
+          ],
+          [
+            233,
+            297
+          ],
+          [
+            235,
+            295
+          ],
+          [
+            239,
+            289
+          ],
+          [
+            239,
+            284
+          ],
+          [
+            243,
+            281
+          ],
+          [
+            248,
+            272
+          ],
+          [
+            255,
+            267
+          ],
+          [
+            257,
+            255
+          ],
+          [
+            263,
+            255
+          ],
+          [
+            270,
+            246
+          ],
+          [
+            270,
+            243
+          ],
+          [
+            273,
+            241
+          ],
+          [
+            276,
+            241
+          ],
+          [
+            279,
+            244
+          ],
+          [
+            281,
+            242
+          ],
+          [
+            285,
+            244
+          ],
+          [
+            347,
+            292
+          ],
+          [
+            345,
+            299
+          ],
+          [
+            337,
+            307
+          ],
+          [
+            335,
+            313
+          ],
+          [
+            330,
+            316
+          ],
+          [
+            330,
+            319
+          ],
+          [
+            316,
+            335
+          ],
+          [
+            303,
+            354
+          ],
+          [
+            297,
+            359
+          ],
+          [
+            283,
+            363
+          ]
+        ],
+        "confidence": 0.9964367024411874,
+        "area": 9294,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
+      },
+      {
+        "polygon": [
+          [
+            59,
+            141
+          ],
+          [
+            55,
+            132
+          ],
+          [
+            46,
+            123
+          ],
+          [
+            46,
+            119
+          ],
+          [
+            60,
+            115
+          ],
+          [
+            61,
+            111
+          ],
+          [
+            68,
+            109
+          ],
+          [
+            68,
+            106
+          ],
+          [
+            74,
+            105
+          ],
+          [
+            90,
+            97
+          ],
+          [
+            91,
+            95
+          ],
+          [
+            129,
+            75
+          ],
+          [
+            133,
+            76
+          ],
+          [
+            132,
+            74
+          ],
+          [
+            137,
+            74
+          ],
+          [
+            138,
+            79
+          ],
+          [
+            141,
+            82
+          ],
+          [
+            141,
+            86
+          ],
+          [
+            146,
+            93
+          ],
+          [
+            146,
+            98
+          ],
+          [
+            134,
+            103
+          ],
+          [
+            90,
+            129
+          ],
+          [
+            81,
+            132
+          ],
+          [
+            79,
+            135
+          ],
+          [
+            72,
+            137
+          ],
+          [
+            64,
+            143
+          ]
+        ],
+        "confidence": 0.995721902578504,
+        "area": 2768.5,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
+      },
+      {
+        "polygon": [
+          [
+            273,
+            136
+          ],
+          [
+            271,
+            131
+          ],
+          [
+            269,
+            131
+          ],
+          [
+            260,
+            119
+          ],
+          [
+            260,
+            115
+          ],
+          [
+            275,
+            106
+          ],
+          [
+            277,
+            103
+          ],
+          [
+            283,
+            101
+          ],
+          [
+            283,
+            99
+          ],
+          [
+            315,
+            78
+          ],
+          [
+            318,
+            74
+          ],
+          [
+            325,
+            71
+          ],
+          [
+            327,
+            68
+          ],
+          [
+            331,
+            68
+          ],
+          [
+            332,
+            73
+          ],
+          [
+            340,
+            84
+          ],
+          [
+            340,
+            91
+          ],
+          [
+            328,
+            100
+          ],
+          [
+            325,
+            100
+          ],
+          [
+            317,
+            108
+          ],
+          [
+            280,
+            132
+          ],
+          [
+            278,
+            135
+          ]
+        ],
+        "confidence": 0.9941349912638527,
+        "area": 2161,
+        "completeness": {
+          "isCompleteInFrame": true,
+          "status": "inside_image",
+          "edges": [],
+          "marginModelPixels": 1.5000001,
+          "occlusionAssessed": false
+        }
+      }
+    ],
+    "elapsedMs": 294.80000019073486,
     "imageWidth": 384,
     "imageHeight": 384,
     "realContourValidated": false

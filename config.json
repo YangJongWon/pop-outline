@@ -1,1 +1,1 @@
-{"task":"price-tag-and-pop-object-outline","inputSize":384,"foregroundThreshold":0.5,"boundaryThreshold":0.45,"minimumArea":32,"simplifyPixels":1.25,"trigger":{"newReviewedImages":50,"pollSeconds":60}}
+{"task":"price-tag-and-pop-object-outline","inputSize":384,"foregroundThreshold":0.5,"boundaryThreshold":0.45,"minimumArea":32,"simplifyPixels":1.25,"frameMarginPixels":1.5,"trigger":{"newReviewedImages":50,"pollSeconds":60}}

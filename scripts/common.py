@@ -33,7 +33,18 @@ def border_target(labels):
             boundary|=region-cv2.erode(region,np.ones((3,3),np.uint8))
     return boundary
 
-def extract(logits,meta,threshold=.5,boundary_threshold=.45,min_area=32,epsilon=1.25):
+def frame_contact(contour,meta,margin=1.5):
+    points=np.asarray(contour).reshape(-1,2)
+    left,top=meta['left'],meta['top'];right=left+meta['width']*meta['ax'];bottom=top+meta['height']*meta['ay']
+    # OpenCV contours use pixel centers; right/bottom cell edges are one pixel farther.
+    margin=max(0,margin);epsilon=1e-7;edges=[]
+    if points[:,0].min()<=left+margin+epsilon:edges.append('left')
+    if points[:,1].min()<=top+margin+epsilon:edges.append('top')
+    if points[:,0].max()+1>=right-margin-epsilon:edges.append('right')
+    if points[:,1].max()+1>=bottom-margin-epsilon:edges.append('bottom')
+    return {'isCompleteInFrame':not edges,'status':'touching_image_border' if edges else 'inside_image','edges':edges,'marginModelPixels':margin,'occlusionAssessed':False}
+
+def extract(logits,meta,threshold=.5,boundary_threshold=.45,min_area=32,epsilon=1.25,frame_margin_pixels=1.5,include_incomplete=True):
     prob=1/(1+np.exp(-np.clip(logits[0],-30,30)))
     fg=(prob[0]>=threshold).astype(np.uint8);core=((fg>0)&(prob[1]<boundary_threshold)).astype(np.uint8)
     count,labels,stats,_=cv2.connectedComponentsWithStats(core,connectivity=4)
@@ -46,10 +57,12 @@ def extract(logits,meta,threshold=.5,boundary_threshold=.45,min_area=32,epsilon=
         contours,_=cv2.findContours(region,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
         for contour in contours:
             if cv2.contourArea(contour)<min_area:continue
+            completeness=frame_contact(contour,meta,max(0,frame_margin_pixels))
+            if not include_incomplete and not completeness['isCompleteInFrame']:continue
             polygon=cv2.approxPolyDP(contour,epsilon,True)[:,0].astype(float)
             polygon[:,0]=np.clip((polygon[:,0]-meta['left'])/meta['ax'],0,meta['width'])
             polygon[:,1]=np.clip((polygon[:,1]-meta['top'])/meta['ay'],0,meta['height'])
             if len(polygon)<3:continue
             score=float(prob[0][region>0].mean())
-            result.append({'polygon':polygon.tolist(),'confidence':score,'area':float(cv2.contourArea(polygon.astype(np.float32)))})
+            result.append({'polygon':polygon.tolist(),'confidence':score,'area':float(cv2.contourArea(polygon.astype(np.float32))),'completeness':completeness})
     return sorted(result,key=lambda r:-r['area'])

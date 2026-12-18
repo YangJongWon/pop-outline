@@ -62,6 +62,53 @@ await detector.release();
 
 `web/outline.js`는 ONNX Runtime Web으로 영역과 경계를 추론한 후, 연결 영역을 분리하고 픽셀 테두리를 추적해 다각형으로 단순화합니다. 물체 모양을 그 물체를 감싸는 사각형으로 대체하지 않습니다. 반환 좌표는 원본 사진 크기로 복원합니다. 작은 오검출 제거 기준과 단순화 오차는 `config.json`에서 조정할 수 있습니다.
 
+### 화면 밖 잘림과 복수 물체
+
+기본 `objects` 배열은 복수 물체와 화면 경계에 닿는 물체를 모두 반환합니다. 각 물체에 다음 완전성 메타데이터를 붙입니다.
+
+```javascript
+object.completeness = {
+  isCompleteInFrame: false,
+  status: 'touching_image_border',
+  edges: ['left'],
+  marginModelPixels: 1.5,
+  occlusionAssessed: false
+};
+```
+
+이 판정은 **원본 영상의 테두리 접촉을 이용한 보수적 잘림 판정**입니다. 좌표를 화면 안으로 자르거나 다각형을 단순화하기 전에 확인하며, letterbox 여백도 원본 영상 경계와 구분합니다. 기본 여유는 모델 입력의 1.5픽셀입니다. `isCompleteInFrame:true`는 그 여유를 확보했다는 뜻이며 다른 물체에 가려지지 않았다는 보장은 아닙니다. 가림 여부는 이 판정에서 검사하지 않습니다.
+
+```javascript
+// 잘릴 가능성이 있는 물체를 결과에서 제외
+const result = await detector.detect(imageBitmap, {includeIncomplete:false});
+// 필요하면 원본 영상 경계로부터의 여유를 조정
+const all = await detector.detect(imageBitmap, {frameMarginPixels:2});
+```
+
+데모의 **화면 경계에 닿는 POP 제외**로 필터를 시험할 수 있습니다. 경계 접촉 물체는 붉은색으로 표시합니다.
+
+### 사각형 기반 앱과 연결
+
+`toRectangleCandidate`는 배치·자르기용 네 점 `quad`와 실제 마스킹용 `maskPolygon`을 함께 반환합니다. `quad`는 회전한 최소 면적 외접 사각형이며 오목한 모양의 정확한 마스크가 아닙니다. 점 순서는 영상 좌표에서 시계방향이고, 가장 위쪽(동률이면 왼쪽) 점부터 시작합니다.
+
+```javascript
+import {toRectangleCandidate, maskContainsPoint, pathPolygon} from './outline.js';
+
+const candidates = result.objects.map(o=>toRectangleCandidate(o)).filter(Boolean);
+for (const candidate of candidates) {
+  const fourCorners = candidate.quad; // 사각형 기반 배치/잘라내기 API에 전달
+  const inside = maskContainsPoint(candidate, [pointerX,pointerY]);
+  // 내부 판정은 오목한 부분까지 반영합니다.
+  context.save();
+  pathPolygon(context, candidate.maskPolygon);
+  context.clip();
+  context.drawImage(imageBitmap, 0, 0);
+  context.restore();
+}
+```
+
+마스크와 좌표는 원본 이미지 픽셀 기준입니다. Canvas 좌표계가 다르면 동일한 변환을 적용해야 합니다. 어댑터는 기본적으로 경계 접촉 또는 완전성 정보가 없는 물체를 제외합니다. 기존 앱이 네 점으로만 내부 판정·마스킹을 수행한다면 위 다각형 함수로 해당 부분을 변경해야 합니다. 외접 사각형만 넘겨서 직접 호환되는 것으로 취급하지 않습니다.
+
 사진은 추론 시 브라우저 안에서 처리됩니다. 라벨링 화면의 저장 버튼을 눌렀을 때만 이 컴퓨터의 `data/reviewed`에 사진·폴리곤·마스크를 저장합니다.
 
 ## 3. 학습

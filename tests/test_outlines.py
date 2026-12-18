@@ -17,6 +17,18 @@ import import_coco
 from common import extract
 
 class GeometryTests(unittest.TestCase):
+    def test_frame_clipping_is_reported_and_can_be_filtered(self):
+        raw=np.full((1,2,32,32),-10,np.float32);raw[0,0,8:24,0:12]=10
+        meta=dict(left=0,top=0,ax=1,ay=1,width=32,height=32)
+        objects=extract(raw,meta,min_area=8,frame_margin_pixels=0)
+        self.assertEqual(objects[0]['completeness']['edges'],['left'])
+        self.assertFalse(objects[0]['completeness']['isCompleteInFrame'])
+        self.assertEqual(extract(raw,meta,min_area=8,include_incomplete=False),[])
+    def test_letterbox_contact_uses_image_edges_and_pixel_cell_bounds(self):
+        raw=np.full((1,2,48,48),-10,np.float32);raw[0,0,12:26,34:48]=10
+        meta=dict(left=0,top=12,ax=.1,ay=.1,width=480,height=240)
+        objects=extract(raw,meta,min_area=8,frame_margin_pixels=0)
+        self.assertEqual(objects[0]['completeness']['edges'],['top','right'])
     def test_concave_contour_is_not_replaced_with_a_box(self):
         raw=np.full((1,2,32,32),-10,np.float32);mask=np.zeros((32,32),np.uint8)
         cv2.fillPoly(mask,[np.array([[3,3],[12,3],[12,15],[26,15],[26,28],[3,28]])],1)

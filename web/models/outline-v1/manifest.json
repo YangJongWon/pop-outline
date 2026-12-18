@@ -25,7 +25,8 @@
     "trigger": {
       "newReviewedImages": 50,
       "pollSeconds": 60
-    }
+    },
+    "frameMarginPixels": 1.5
   },
   "data_sha256": "809a8d70ef3048d163bf5e8cb4d147fa71645d173fbfb32a988cb785c9643198",
   "maxExportError": 6.67572021484375e-06,
