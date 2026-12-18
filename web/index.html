@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가격표·POP 물체 윤곽 검출</title>
+<style>body{font:16px system-ui;max-width:1100px;margin:36px auto;padding:0 20px;background:#f3f5f6;color:#152a34}h1{margin-bottom:8px}.controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px;background:white;border-radius:12px}button{padding:10px 20px;border:0;border-radius:7px;background:#086f61;color:white;cursor:pointer}button:disabled{opacity:.4}canvas{max-width:100%;height:auto;margin-top:18px;background:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#152a34;color:#e2efee;padding:20px}p{line-height:1.6}</style>
+<h1>가격표·POP 물체 윤곽 검출</h1><p>종이·카드·안내판의 바깥 테두리를 닫힌 다각형으로 표시합니다.</p>
+<div class="controls"><input id="file" type="file" accept="image/*"><button id="detect" disabled>윤곽 찾기</button><label>영역 기준 <input id="threshold" type="range" min="0.2" max="0.85" step="0.05" value="0.5"></label><button id="download" disabled>윤곽 좌표 저장</button></div>
+<p id="status">외곽 마스크 모델 준비 중…</p><canvas id="preview"></canvas><p id="summary"></p>
+<details><summary>윤곽 좌표 JSON</summary><pre id="result"></pre></details><p><a href="/label.html">실제 사진의 외곽선 라벨링</a></p>
+<script type="module">
+import * as ort from './vendor/ort.wasm.min.mjs';import {createOutlineDetector} from './outline.js';
+ort.env.wasm.wasmPaths=new URL('./vendor/',import.meta.url).href;ort.env.wasm.numThreads=1;
+const $=id=>document.getElementById(id);let detector,photo,last;
+try{const run=new URLSearchParams(location.search).get('run')||'outline-v1';if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(run))throw new Error('Invalid run');detector=await createOutlineDetector({ort,baseUrl:`./models/${run}/`});window.outlineDetector=detector;$('status').textContent='사진을 선택하면 물체의 바깥 윤곽을 찾습니다.';}catch(e){$('status').textContent=e.message;window.outlineError=e.message;}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;photo?.close();photo=await createImageBitmap(f);const c=$('preview');c.width=photo.width;c.height=photo.height;c.getContext('2d').drawImage(photo,0,0);$('detect').disabled=!detector;$('download').disabled=true;};
+$('detect').onclick=async()=>{$('detect').disabled=true;$('status').textContent='가격표·POP의 외곽선을 추론하고 있습니다…';try{
+last=await detector.detect(photo,{foregroundThreshold:Number($('threshold').value)});window.outlineResult=last;const c=$('preview'),ctx=c.getContext('2d');ctx.drawImage(photo,0,0);ctx.lineWidth=Math.max(2,photo.width/320);
+last.objects.forEach((object,i)=>{ctx.beginPath();object.polygon.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.strokeStyle='#00b695';ctx.fillStyle='rgba(0,182,149,.16)';ctx.fill();ctx.stroke();ctx.fillStyle='#f5842a';for(const [x,y]of object.polygon){ctx.beginPath();ctx.arc(x,y,Math.max(2,photo.width/240),0,Math.PI*2);ctx.fill();}});
+$('status').textContent=`물체 윤곽 ${last.objects.length}개 · ${Math.round(last.elapsedMs)}ms`;$('summary').textContent=last.objects.map((o,i)=>`윤곽 ${i+1}: 꼭짓점 ${o.polygon.length}개`).join(' / ');$('result').textContent=JSON.stringify(last,null,2);$('download').disabled=false;
+}catch(e){$('status').textContent=e.message;}finally{$('detect').disabled=false;}};
+$('download').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='object-outlines.json';a.click();URL.revokeObjectURL(url);};
+</script></html>

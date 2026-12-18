@@ -1,0 +1,15 @@
+data/
+runs/
+web/models/*
+!web/models/outline-v1/
+web/models/outline-v1/*
+!web/models/outline-v1/outline.onnx
+!web/models/outline-v1/manifest.json
+web/vendor/
+node_modules/
+__pycache__/
+.venv/
+.env
+.env.*
+*.log
+*.pid

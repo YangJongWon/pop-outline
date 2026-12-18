@@ -1,0 +1,1 @@
+{"name":"pop-outline","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs","vendor":"node scripts/vendor.mjs"},"dependencies":{"onnxruntime-web":"1.24.3"},"devDependencies":{"playwright-core":"1.66.0"}}

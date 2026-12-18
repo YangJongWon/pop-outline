@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가격표·POP 외곽선 라벨링</title>
+<style>body{font:16px system-ui;max-width:1100px;margin:28px auto;padding:0 20px;background:#f3f5f6}button,input{font:inherit;padding:8px;margin:4px}canvas{max-width:100%;height:auto;touch-action:none;background:#ddd;cursor:crosshair}.controls{position:sticky;top:0;background:#f3f5f6;padding:10px 0}p{line-height:1.6}</style>
+<h1>가격표·POP 물체 외곽선 정답</h1><p>물체의 바깥 테두리를 따라 점을 찍고 ‘외곽선 완료’를 누르세요. 사각형·곡선·오목한 POP 모두 실제 테두리를 따라 표시합니다.</p>
+<div class="controls"><input id="file" type="file" accept="image/*"><button id="public">공개 사진 불러오기</button><button id="close">외곽선 완료</button><button id="undo">마지막 점 취소</button><label><input id="negative" type="checkbox">가격표·POP 없음</label><button id="save">외곽선 확인·저장</button><span id="status"></span></div>
+<canvas id="canvas"></canvas><p id="count"></p>
+<script type="module">
+const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d');let photo,image,sourceId,objects=[],points=[],samples;
+function draw(){if(!photo)return;ctx.drawImage(photo,0,0);ctx.lineWidth=Math.max(2,c.width/450);for(const obj of [...objects,{polygon:points}]){if(!obj.polygon.length)continue;ctx.beginPath();obj.polygon.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(obj.polygon!==points)ctx.closePath();ctx.strokeStyle='#00a98f';ctx.stroke();for(const[x,y]of obj.polygon){ctx.beginPath();ctx.arc(x,y,Math.max(3,c.width/250),0,Math.PI*2);ctx.fillStyle='#ef812b';ctx.fill();}}$('count').textContent=`완료된 물체 ${objects.length}개 · 현재 외곽선 ${points.length}점`;}
+async function load(blob,id){photo?.close();photo=await createImageBitmap(blob);c.width=photo.width;c.height=photo.height;sourceId=id;objects=[];points=[];ctx.drawImage(photo,0,0);image=c.toDataURL('image/png');$('negative').checked=false;draw();}
+$('file').onchange=e=>{if(e.target.files[0])load(e.target.files[0],null);};
+$('public').onclick=async()=>{try{samples??=await fetch('/api/samples').then(r=>r.json());const r=samples.shift();if(!r){$('status').textContent='대기 사진이 없습니다.';return;}await load(await(await fetch('/'+r.image)).blob(),r.id);$('status').textContent=`${r.id} · ${r.split}`;}catch(e){$('status').textContent=e.message;}};
+c.onpointerdown=e=>{if(!photo)return;const r=c.getBoundingClientRect();points.push([Math.max(0,Math.min(c.width,(e.clientX-r.left)*c.width/r.width)),Math.max(0,Math.min(c.height,(e.clientY-r.top)*c.height/r.height))]);draw();};
+function close(){if(points.length<3)return;objects.push({polygon:points});points=[];draw();}
+$('close').onclick=close;$('undo').onclick=()=>{if(points.length)points.pop();else if(objects.length)points=objects.pop().polygon;draw();};
+$('save').onclick=async()=>{if(!photo)return;if(points.length>=3)close();if(points.length){$('status').textContent='외곽선에 점을 3개 이상 찍어 완료하세요.';return;}$('save').disabled=true;
+try{const payload={objects,negative:$('negative').checked};if(sourceId)payload.source_id=sourceId;else payload.image=image;const res=await fetch('/api/outlines',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const r=await res.json();$('status').textContent=res.ok?`외곽선 ${r.objects}개 저장 · ${r.split}`:r.error;}catch(e){$('status').textContent=e.message;}finally{$('save').disabled=false;}};
+</script></html>
